@@ -5,8 +5,15 @@ export default async function handler(req, res) {
   try {
     const query = req.body?.callback_query;
     if (!query?.data) return res.status(200).json({ ok: true });
-    const match = /^dep:(approve|decline):([0-9a-f-]{36})$/i.exec(query.data);
     const bot = process.env.TELEGRAM_BOT_TOKEN;
+    // Acknowledge immediately so Telegram does not leave the button spinning while Supabase processes the review.
+    if (bot && query.id) {
+      await fetch("https://api.telegram.org/bot" + bot + "/answerCallbackQuery", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ callback_query_id: query.id, text: "Review received. Processing..." })
+      });
+    }
+    const match = /^dep:(approve|decline):([0-9a-f-]{36})$/i.exec(query.data);
     const base = process.env.SUPABASE_URL;
     const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
     const adminId = process.env.TELEGRAM_ADMIN_PROFILE_ID;
