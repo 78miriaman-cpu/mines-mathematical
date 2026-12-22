@@ -17,7 +17,7 @@
 <main class="app">
 <header class="top">
 <div class="brand"><div class="mark">💎🎰</div><div><h1>MINES game</h1><small> CASINO 🎰 MINES EDITION</small></div></div>
-<div class="wallet"><small>BALANCE</small><strong id="balance">0.00 USD$</strong><br><button class="wallet-trigger" id="openPromo" type="button" aria-label="Open promo code"><span aria-hidden="true">🧿</span> ADD PROMO</button></div>
+<div class="wallet"><small>BALANCE</small><strong id="balance">0.00 USD$</strong><br><button class="wallet-trigger" id="openPromo" type="button" aria-label="Open promo code"><span aria-hidden="true">🧿</span> ADD PROMO</button><br><button class="wallet-trigger" id="openWithdraw" type="button" aria-label="Open demo withdrawal">↗ WITHDRAW</button></div>
 </header>
 <div class="layout">
 <section class="panel">
@@ -44,6 +44,7 @@
 <div class="foot">Real casino 🎰 mine · Logistic-map outcomes are cryptographically secure.</div>
 </main>
 <div class="modal-backdrop" id="promoBackdrop" role="dialog" aria-modal="true" aria-labelledby="promoTitle"><section class="promo-modal"><div class="promo-head"><h2 id="promoTitle">🎁 Add promo</h2><button class="close-modal" id="closePromo" type="button" aria-label="Close">×</button></div><p>Enter a promo code to receive 50 USD$ to start playing .</p><input id="promoInput" type="text" maxlength="20" placeholder="ENTER PROMO CODE" autocomplete="off" autocapitalize="characters"><button class="promo-redeem" id="redeemPromo" type="button">REDEEM 50 USD$</button><p class="promo-message" id="promoMessage" aria-live="polite"></p></section></div>
+<div class="modal-backdrop" id="withdrawBackdrop" role="dialog" aria-modal="true" aria-labelledby="withdrawTitle"><section class="promo-modal"><div class="promo-head"><h2 id="withdrawTitle">↗ Demo withdrawal</h2><button class="close-modal" id="closeWithdraw" type="button" aria-label="Close">×</button></div><p>Submit a demo withdrawal request. No cryptocurrency will be sent.</p><div class="field"><label for="withdrawCrypto">Network / crypto</label><select id="withdrawCrypto"><option value="USDT (TRC20)">USDT (TRC20)</option><option value="USDT (BEP20)">USDT (BEP20)</option><option value="USDT (ERC20)">USDT (ERC20)</option><option value="BTC">Bitcoin (BTC)</option><option value="ETH">Ethereum (ETH)</option></select></div><div class="field" style="margin-top:12px"><label for="withdrawAddress">Wallet address</label><input id="withdrawAddress" type="text" placeholder="Enter receiving wallet address" autocomplete="off" style="text-transform:none"></div><div class="field" style="margin-top:12px"><label for="withdrawAmount">Amount (USD$)</label><input id="withdrawAmount" type="number" min="0.01" step="0.01" placeholder="0.00" inputmode="decimal" style="width:100%;background:#142130;border:1px solid #405a75;border-radius:10px;color:white;padding:13px;font:inherit"></div><button class="promo-redeem" id="submitWithdraw" type="button">SUBMIT DEMO WITHDRAWAL</button><p class="promo-message" id="withdrawStatus" aria-live="polite"></p></section></div>
 <script>
 const $=id=>document.getElementById(id);
 const SAVE_KEY="mines_math_game_state_v1";
@@ -72,6 +73,35 @@ function revealAllMines(){[...$("board").children].forEach((b,i)=>{if(round.mine
 function start(){const amount=Number($("bet").value);if(round&&round.active)return;if(!Number.isFinite(amount)||amount<10||amount>balance){$("status").textContent="Minimum stake is 10 USD$. Enter a valid bet within your demo balance.";return}round=makeRound();balance-=amount;roundNumber++;$("round").textContent=String(roundNumber).padStart(3,"0");$("seed").textContent=round.seed.toFixed(8);$("growth").textContent=round.r.toFixed(8);$("status").textContent="Round started · Find the gems";render()}
 function cashout(){if(!round||!round.active||safeCount()===0)return;const payout=round.bet*multiplier();balance+=payout;round.active=false;$("status").textContent="Cash out successful · "+fmt(payout)+" USD$ returned";render()}
 $("openPromo").addEventListener("click",()=>{$("promoBackdrop").classList.add("show");$("promoInput").focus()});
+$("openWithdraw").addEventListener("click",()=>{$("withdrawBackdrop").classList.add("show");$("withdrawStatus").textContent="Available demo balance: "+fmt(balance)+" USD$";$("withdrawAmount").max=balance;$("withdrawAmount").focus()});
+function closeWithdraw(){$("withdrawBackdrop").classList.remove("show");$("withdrawStatus").textContent=""}
+$("closeWithdraw").addEventListener("click",closeWithdraw);
+$("withdrawBackdrop").addEventListener("click",e=>{if(e.target===$("withdrawBackdrop"))closeWithdraw()});
+$("submitWithdraw").addEventListener("click",async()=>{
+ const cryptoName=$("withdrawCrypto").value;
+ const address=$("withdrawAddress").value.trim();
+ const amount=Number($("withdrawAmount").value);
+ if(!address){$("withdrawStatus").textContent="Enter your receiving wallet address.";return}
+ if(!Number.isFinite(amount)||amount<=0){$("withdrawStatus").textContent="Enter a valid amount.";return}
+ if(amount>balance){$("withdrawStatus").textContent="Amount exceeds your available demo balance.";return}
+ const button=$("submitWithdraw");
+ button.disabled=true;button.textContent="SUBMITTING...";
+ $("withdrawStatus").textContent="Sending demo request...";
+ try{
+  const response=await fetch("/api/withdraw",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({crypto:cryptoName,address,amount})});
+  const result=await response.json();
+  if(!response.ok||!result.success)throw new Error(result.error||"Withdrawal request failed.");
+  balance=Math.max(0,balance-amount);
+  update();
+  $("withdrawStatus").textContent="Demo request sent to Telegram. "+fmt(amount)+" USD$ deducted from this device's demo balance. No funds were transferred.";
+  $("status").textContent="Demo withdrawal request submitted.";
+  $("withdrawAmount").value="";
+ }catch(error){
+  $("withdrawStatus").textContent=error.message||"Could not submit the demo request.";
+ }finally{
+  button.disabled=false;button.textContent="SUBMIT DEMO WITHDRAWAL";
+ }
+});
 function closePromo(){$("promoBackdrop").classList.remove("show");$("promoMessage").textContent=""}
 $("closePromo").addEventListener("click",closePromo);$("promoBackdrop").addEventListener("click",e=>{if(e.target===$("promoBackdrop"))closePromo()});
 $("redeemPromo").addEventListener("click",()=>{const code=$("promoInput").value.trim().toUpperCase();if(!promoCodes.includes(code)){$("promoMessage").textContent="Invalid promo code. Please check and try again.";return}const key="mines_math_redeemed_promos_v1";let used=[];try{used=JSON.parse(localStorage.getItem(key)||"[]")}catch(e){used=[]}if(used.includes(code)){$("promoMessage").textContent="This promo code has already been redeemed on this device.";return}used.push(code);try{localStorage.setItem(key,JSON.stringify(used))}catch(e){$("promoMessage").textContent="Could not save redemption on this device. Please enable local storage.";return}balance+=50;update();$("promoMessage").textContent="Success! 50 demo USD$ added to your balance.";$("promoInput").value="";$("status").textContent="Promo redeemed · 50 demo USD$ added."});
