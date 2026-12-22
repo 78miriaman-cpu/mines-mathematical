@@ -115,19 +115,16 @@ $("submitDeposit").addEventListener("click",async()=>{
  if(!Number.isFinite(amount)||amount<=0){$("depositStatus").textContent="Enter a valid demo amount.";return}
  const button=$("submitDeposit");button.disabled=true;button.textContent="SUBMITTING...";$("depositStatus").textContent="Creating demo deposit request...";
  try{
-  const response=await fetch("/api/deposit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({amount,network,txid})});
+  const accessToken=await window.getDepositSessionToken();
+  if(!accessToken)throw new Error("Please sign in before submitting a deposit request.");
+  const response=await fetch("/api/deposit",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken},body:JSON.stringify({amount,network,txid})});
   const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||"Could not submit request.");
-  pendingDemoDeposit.value=amount;pendingDemoDeposit.network=network;pendingDemoDeposit.txid=txid;pendingDemoDeposit.requestId=result.requestId||"DEMO-"+Date.now();
-  $("depositStatus").textContent="Step 1 complete: request sent to your Telegram admin. No funds received. You can now simulate the admin approval below.";
-  $("approveDemoDeposit").style.display="block";button.textContent="REQUEST SENT";
+  pendingDemoDeposit.value=0;
+  $("depositStatus").textContent="Your request "+result.requestId+" is pending admin review in Telegram. Your wallet will only be credited if it is approved.";
+  button.textContent="REQUEST SENT";
  }catch(error){$("depositStatus").textContent=error.message||"Could not submit demo request.";button.disabled=false;button.textContent="SUBMIT DEMO DEPOSIT"}
 });
-$("approveDemoDeposit").addEventListener("click",()=>{
- if(!(pendingDemoDeposit.value>0))return;
- balance+=pendingDemoDeposit.value;update();$("status").textContent="Demo deposit approved · "+fmt(pendingDemoDeposit.value)+" USD$ credited.";
- $("depositStatus").textContent="Step 2 complete: simulated admin approval successful. "+fmt(pendingDemoDeposit.value)+" demo USD$ added to your balance. No real payment was verified or credited.";
- $("approveDemoDeposit").style.display="none";$("submitDeposit").disabled=false;$("submitDeposit").textContent="SUBMIT DEMO DEPOSIT";pendingDemoDeposit.value=0;
-});
+$("approveDemoDeposit").style.display="none";
 function closePromo(){$("promoBackdrop").classList.remove("show");$("promoMessage").textContent=""}
 $("closePromo").addEventListener("click",closePromo);$("promoBackdrop").addEventListener("click",e=>{if(e.target===$("promoBackdrop"))closePromo()});
 $("redeemPromo").addEventListener("click",async()=>{
@@ -168,6 +165,10 @@ if(round){$("round").textContent=String(roundNumber).padStart(3,"0");$("seed").t
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const supabase = createClient("https://xozrzdmztycgdjreyden.supabase.co","sb_publishable_McSTe1eFvsrSr9T8KSyjzQ_XK6ShoDB");
 const el = id => document.getElementById(id);
+window.getDepositSessionToken = async function(){
+ const {data:{session}} = await supabase.auth.getSession();
+ return session?.access_token || null;
+};
 let signedInUser = null;
 window.accountWalletSignedIn = false;
 window.accountWalletBalance = 0;
