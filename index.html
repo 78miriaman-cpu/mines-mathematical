@@ -130,7 +130,33 @@ $("approveDemoDeposit").addEventListener("click",()=>{
 });
 function closePromo(){$("promoBackdrop").classList.remove("show");$("promoMessage").textContent=""}
 $("closePromo").addEventListener("click",closePromo);$("promoBackdrop").addEventListener("click",e=>{if(e.target===$("promoBackdrop"))closePromo()});
-$("redeemPromo").addEventListener("click",()=>{const code=$("promoInput").value.trim().toUpperCase();if(!promoCodes.includes(code)){$("promoMessage").textContent="Invalid promo code. Please check and try again.";return}const key="mines_math_redeemed_promos_v1";let used=[];try{used=JSON.parse(localStorage.getItem(key)||"[]")}catch(e){used=[]}if(used.includes(code)){$("promoMessage").textContent="This promo code has already been redeemed on this device.";return}used.push(code);try{localStorage.setItem(key,JSON.stringify(used))}catch(e){$("promoMessage").textContent="Could not save redemption on this device. Please enable local storage.";return}balance+=50;update();$("promoMessage").textContent="Success! 50 demo USD$ added to your balance.";$("promoInput").value="";$("status").textContent="Promo redeemed · 50 demo USD$ added."});
+$("redeemPromo").addEventListener("click",async()=>{
+ const code=$("promoInput").value.trim().toUpperCase();
+ if(!promoCodes.includes(code)){$("promoMessage").textContent="Invalid promo code. Please check and try again.";return;}
+ const button=$("redeemPromo");button.disabled=true;button.textContent="REDEEMING...";
+ try{
+  if(window.accountWalletSignedIn){
+   const token=window.serverGame?.token;
+   if(!token)throw new Error("Your account session is still loading. Please try again.");
+   const response=await fetch("/api/promo",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({code})});
+   const result=await response.json();
+   if(!response.ok||!result.success)throw new Error(result.error||"Promo redemption failed.");
+   window.accountWalletBalance=Number(result.data.balance)||0;
+   update();
+   $("promoMessage").textContent="Success! 50 demo USD$ added to your account wallet.";
+   $("status").textContent="Promo redeemed · account wallet credited with 50 demo USD$.";
+  }else{
+   const key="mines_math_redeemed_promos_v1";let used=[];
+   try{used=JSON.parse(localStorage.getItem(key)||"[]")}catch(e){used=[]}
+   if(used.includes(code))throw new Error("This promo code has already been redeemed on this device.");
+   used.push(code);localStorage.setItem(key,JSON.stringify(used));balance+=50;update();
+   $("promoMessage").textContent="Success! 50 demo USD$ added to your local demo balance.";
+   $("status").textContent="Promo redeemed · 50 demo USD$ added.";
+  }
+  $("promoInput").value="";
+ }catch(error){$("promoMessage").textContent=error.message||"Could not redeem promo code.";}
+ finally{button.disabled=false;button.textContent="REDEEM 50 USD$";}
+});
 $("betButton").addEventListener("click",start);$("cash").addEventListener("click",cashout);
 $("half").addEventListener("click",()=>{$("bet").value=Math.max(10,(Math.max(0,Number($("bet").value)||0)/2)).toFixed(2);update()});
 $("double").addEventListener("click",()=>{$("bet").value=((Number($("bet").value)||0)*2).toFixed(2);update()});
