@@ -10,8 +10,17 @@ export default async function handler(req, res) {
     const base = process.env.SUPABASE_URL;
     const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
     const adminId = process.env.TELEGRAM_ADMIN_PROFILE_ID;
-    if (!bot || !base || !key || !adminId) throw new Error("Missing Telegram review environment variables");
+    const telegramAdminUserId = process.env.TELEGRAM_ADMIN_USER_ID;
+    const telegramChatId = process.env.TELEGRAM_CHAT_ID;
+    if (!bot || !base || !key || !adminId || !telegramAdminUserId || !telegramChatId) throw new Error("Missing Telegram review environment variables");
     if (!match) return res.status(200).json({ ok: true });
+    if (String(query.from?.id) !== String(telegramAdminUserId) || String(query.message?.chat?.id) !== String(telegramChatId)) {
+      await fetch("https://api.telegram.org/bot" + bot + "/answerCallbackQuery", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ callback_query_id: query.id, text: "Only the configured admin can review deposits.", show_alert: true })
+      });
+      return res.status(200).json({ ok: true });
+    }
     const approve = match[1].toLowerCase() === "approve";
     const requestId = match[2];
     const rpc = await fetch(base + "/rest/v1/rpc/admin_review_demo_deposit_from_telegram", {
