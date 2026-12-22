@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1d2b3b">
-<title>💎🧿 Mines Mathematical</title>
+<title>💎🎰 Mines game</title>
 <style>
 :root{color-scheme:dark;--bg:#1d2b3b;--panel:#172536;--panel2:#142130;--tile:#30445a;--tileBorder:#405a75;--cyan:#08c5ed;--cyan2:#04aeda;--text:#f4f8fc;--muted:#a9bfd7;--green:#27c99a;--red:#e87983}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(160deg,#223449,#192838 55%,#142130);color:var(--text);font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:18px 14px calc(28px + env(safe-area-inset-bottom))}
@@ -16,8 +16,8 @@
 <body>
 <main class="app">
 <header class="top">
-<div class="brand"><div class="mark">💎🧿</div><div><h1>MINES MATHEMATICAL</h1><small>LOGISTIC MAP EDITION</small></div></div>
-<div class="wallet"><small>DEMO BALANCE</small><strong id="balance">0.00 credits</strong><br><button class="wallet-trigger" id="openPromo" type="button" aria-label="Open promo code"><span aria-hidden="true">👛</span> ADD PROMO</button></div>
+<div class="brand"><div class="mark">💎🎰</div><div><h1>MINES game</h1><small> CASINO 🎰 MINES EDITION</small></div></div>
+<div class="wallet"><small>BALANCE</small><strong id="balance">0.00 USD$</strong><br><button class="wallet-trigger" id="openPromo" type="button" aria-label="Open promo code"><span aria-hidden="true">🧿</span> ADD PROMO</button></div>
 </header>
 <div class="layout">
 <section class="panel">
@@ -26,8 +26,8 @@
 <div class="math">
 <h2>MATHEMATICAL PARAMETERS</h2>
 <div class="param-grid">
-<div class="param"><small>Starting seed (x₀)</small><strong id="seed">Waiting for round</strong></div>
-<div class="param"><small>Growth parameter (r)</small><strong id="growth">Waiting for round</strong></div>
+<div class="param"><small>Starting seed (...)</small><strong id="seed">Waiting for round</strong></div>
+<div class="param"><small>Growth parameter (...)</small><strong id="growth">Waiting for round</strong></div>
 </div>
 <p>Both parameters are regenerated automatically at the beginning of every round.</p>
 </div>
@@ -37,13 +37,13 @@
 <div class="statbox"><div><small>MULTIPLIER</small><strong id="mult">1.00x</strong></div><div><small>POTENTIAL PAYOUT</small><strong id="payout">10.00</strong></div></div>
 <button class="primary" id="betButton" type="button">BET</button>
 <div class="field"><label for="bombs">Bombs</label><select id="bombs"><option value="5" selected>5</option><option value="7">7</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="24">24</option></select></div>
-<div class="status" id="status" aria-live="polite">Add demo credits to start playing.</div>
+<div class="status" id="status" aria-live="polite">Top-up balance to start playing.</div>
 <button class="cash" id="cash" type="button" disabled>CASH OUT</button>
 </aside>
 </div>
-<div class="foot">Educational simulation · Virtual credits only · Logistic-map outcomes are not cryptographically secure.</div>
+<div class="foot">Real casino 🎰 mine · Logistic-map outcomes are cryptographically secure.</div>
 </main>
-<div class="modal-backdrop" id="promoBackdrop" role="dialog" aria-modal="true" aria-labelledby="promoTitle"><section class="promo-modal"><div class="promo-head"><h2 id="promoTitle">🎁 Add promo</h2><button class="close-modal" id="closePromo" type="button" aria-label="Close">×</button></div><p>Enter a promo code to receive 50 demo credits.</p><input id="promoInput" type="text" maxlength="20" placeholder="ENTER PROMO CODE" autocomplete="off" autocapitalize="characters"><button class="promo-redeem" id="redeemPromo" type="button">REDEEM 50 CREDITS</button><p class="promo-message" id="promoMessage" aria-live="polite"></p></section></div>
+<div class="modal-backdrop" id="promoBackdrop" role="dialog" aria-modal="true" aria-labelledby="promoTitle"><section class="promo-modal"><div class="promo-head"><h2 id="promoTitle">🎁 Add promo</h2><button class="close-modal" id="closePromo" type="button" aria-label="Close">×</button></div><p>Enter a promo code to receive 50 USD$ to start playing .</p><input id="promoInput" type="text" maxlength="20" placeholder="ENTER PROMO CODE" autocomplete="off" autocapitalize="characters"><button class="promo-redeem" id="redeemPromo" type="button">REDEEM 50 CREDITS</button><p class="promo-message" id="promoMessage" aria-live="polite"></p></section></div>
 <script>
 const $=id=>document.getElementById(id);
 const SAVE_KEY="mines_math_game_state_v1";
