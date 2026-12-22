@@ -69,7 +69,7 @@ function makeRound(){const seed=secureUnit(),r=3.57+secureUnit()*.43;let x=seed;
 function safeCount(){return round?[...round.revealed].filter(i=>!round.mines.has(i)).length:0}
 function multiplier(){if(!round)return 1;let m=1;const n=Number($("bombs").value),s=safeCount();for(let i=0;i<s;i++)m*=(25-i)/(25-n-i);return m*.97}
 function saveState(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({balance,roundNumber,round:round?{seed:round.seed,r:round.r,mines:[...round.mines],revealed:[...round.revealed],bet:round.bet,active:round.active}:null}))}catch(e){}}
-function update(){saveState();const active=!!round&&round.active,s=safeCount(),m=multiplier(),stake=round?round.bet:Number($("bet").value)||0;$("balance").textContent=fmt(balance)+" USD$";$("mult").textContent=m.toFixed(2)+"x";$("payout").textContent=fmt(active?stake*m:stake);$("cash").textContent="CASH OUT · "+fmt(stake*m);$("cash").disabled=!active||s===0;$("betButton").disabled=active||!(stake>0)||stake>balance;$("betButton").textContent=active?"ROUND IN PROGRESS":"BET";$("bet").disabled=active;$("bombs").disabled=active;$("half").disabled=active;$("double").disabled=active}
+function update(){saveState();const active=!!round&&round.active,s=safeCount(),m=multiplier(),stake=round?round.bet:Number($("bet").value)||0;const accountMode=window.accountWalletSignedIn===true;$("balance").textContent=accountMode?fmt(Number(window.accountWalletBalance)||0)+" USD$":fmt(balance)+" USD$";$("mult").textContent=m.toFixed(2)+"x";$("payout").textContent=fmt(active?stake*m:stake);$("cash").textContent="CASH OUT · "+fmt(stake*m);$("cash").disabled=!active||s===0||accountMode;$("betButton").disabled=accountMode||active||!(stake>0)||stake>balance;$("betButton").textContent=accountMode?"SERVER GAME SETUP PENDING":active?"ROUND IN PROGRESS":"BET";$("bet").disabled=active||accountMode;$("bombs").disabled=active||accountMode;$("half").disabled=active||accountMode;$("double").disabled=active||accountMode}
 function render(){const board=$("board");board.innerHTML="";for(let i=0;i<25;i++){const b=document.createElement("button");b.type="button";b.className="tile";const shown=round&&round.revealed.has(i);if(shown){const mine=round.mines.has(i);b.classList.add(mine?"mine":"safe");b.textContent=mine?"✹":"💎"}else b.textContent="";b.disabled=!round||!round.active||shown;b.setAttribute("aria-label","Tile "+(i+1)+(shown?(round.mines.has(i)?" mine":" safe"):" covered"));b.addEventListener("click",()=>reveal(i));board.append(b)}update()}
 function reveal(i){if(!round||!round.active||round.revealed.has(i))return;round.revealed.add(i);if(round.mines.has(i)){round.active=false;$("status").textContent="Mine found · Round lost";}else{$("status").textContent="Gem found · Keep going or cash out";}render();if(!round.active)revealAllMines()}
 function revealAllMines(){[...$("board").children].forEach((b,i)=>{if(round.mines.has(i)){b.textContent="✹";b.classList.add("mine");b.disabled=true}})}
@@ -143,9 +143,24 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const supabase = createClient("https://xozrzdmztycgdjreyden.supabase.co","sb_publishable_McSTe1eFvsrSr9T8KSyjzQ_XK6ShoDB");
 const el = id => document.getElementById(id);
 let signedInUser = null;
+window.accountWalletSignedIn = false;
+window.accountWalletBalance = 0;
+async function loadAccountWallet(user){
+ if(!user){window.accountWalletSignedIn=false;window.accountWalletBalance=0;el("balance").textContent="0.00 USD$";el("status").textContent="Sign in to load your account wallet.";return;}
+ window.accountWalletSignedIn=true;
+ el("balance").textContent="Loading wallet...";
+ el("status").textContent="Loading your account wallet from Supabase...";
+ const {data,error}=await supabase.from("wallets").select("balance,currency").eq("user_id",user.id).single();
+ if(error){el("balance").textContent="Wallet unavailable";el("status").textContent="Could not load wallet: "+error.message;return;}
+ window.accountWalletBalance=Number(data.balance)||0;
+ el("balance").textContent=window.accountWalletBalance.toFixed(2)+" "+(data.currency||"USD");
+ el("status").textContent="Account wallet loaded. Server-side game transactions are not enabled yet.";
+ const bet=el("betButton");bet.disabled=true;bet.textContent="SERVER GAME SETUP PENDING";
+}
 function status(message){ el("authStatus").textContent = message; }
 function updateAccount(user){
  signedInUser=user||null;
+ void loadAccountWallet(signedInUser);
  el("accountLabel").textContent=user ? "SIGNED IN · "+(user.email||"ACCOUNT") : "ACCOUNT · NOT SIGNED IN";
  el("openAuth").textContent=user?"ACCOUNT":"LOGIN / SIGN UP";
  el("signOutButton").style.display=user?"block":"none";
