@@ -66,15 +66,15 @@ const fmt=n=>Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFr
 const promoCodes=["BIFKNGDG","BUGGUHF","HIGVHFJB"];
 function secureUnit(){const a=new Uint32Array(1);crypto.getRandomValues(a);return (a[0]+1)/4294967297}
 function makeRound(){const seed=secureUnit(),r=3.57+secureUnit()*.43;let x=seed;const seq=[];for(let i=0;i<25;i++){x=r*x*(1-x);seq.push(x)}const count=Number($("bombs").value);const mines=new Set(seq.map((v,i)=>({v,i})).sort((a,b)=>a.v-b.v).slice(0,count).map(o=>o.i));return{seed,r,mines,revealed:new Set(),bet:Number($("bet").value),active:true}}
-function safeCount(){return round?[...round.revealed].filter(i=>!round.mines.has(i)).length:0}
-function multiplier(){if(!round)return 1;let m=1;const n=Number($("bombs").value),s=safeCount();for(let i=0;i<s;i++)m*=(25-i)/(25-n-i);return m*.97}
+function safeCount(){return round?(round.server?round.safeCount:[...round.revealed].filter(i=>!round.mines.has(i)).length):0}
+function multiplier(){if(!round)return 1;if(round.server)return round.multiplier||1;let m=1;const n=Number($("bombs").value),s=safeCount();for(let i=0;i<s;i++)m*=(25-i)/(25-n-i);return m*.97}
 function saveState(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({balance,roundNumber,round:round?{seed:round.seed,r:round.r,mines:[...round.mines],revealed:[...round.revealed],bet:round.bet,active:round.active}:null}))}catch(e){}}
 function update(){saveState();const active=!!round&&round.active,s=safeCount(),m=multiplier(),stake=round?round.bet:Number($("bet").value)||0;const accountMode=window.accountWalletSignedIn===true;$("balance").textContent=accountMode?fmt(Number(window.accountWalletBalance)||0)+" USD$":fmt(balance)+" USD$";$("mult").textContent=m.toFixed(2)+"x";$("payout").textContent=fmt(active?stake*m:stake);$("cash").textContent="CASH OUT · "+fmt(stake*m);$("cash").disabled=!active||s===0||accountMode;$("betButton").disabled=accountMode||active||!(stake>0)||stake>balance;$("betButton").textContent=accountMode?"SERVER GAME SETUP PENDING":active?"ROUND IN PROGRESS":"BET";$("bet").disabled=active||accountMode;$("bombs").disabled=active||accountMode;$("half").disabled=active||accountMode;$("double").disabled=active||accountMode}
 function render(){const board=$("board");board.innerHTML="";for(let i=0;i<25;i++){const b=document.createElement("button");b.type="button";b.className="tile";const shown=round&&round.revealed.has(i);if(shown){const mine=round.mines.has(i);b.classList.add(mine?"mine":"safe");b.textContent=mine?"✹":"💎"}else b.textContent="";b.disabled=!round||!round.active||shown;b.setAttribute("aria-label","Tile "+(i+1)+(shown?(round.mines.has(i)?" mine":" safe"):" covered"));b.addEventListener("click",()=>reveal(i));board.append(b)}update()}
-function reveal(i){if(!round||!round.active||round.revealed.has(i))return;round.revealed.add(i);if(round.mines.has(i)){round.active=false;$("status").textContent="Mine found · Round lost";}else{$("status").textContent="Gem found · Keep going or cash out";}render();if(!round.active)revealAllMines()}
+async function reveal(i){if(!round||!round.active||round.revealed.has(i))return;if(round.server){await window.serverGame.reveal(i);return;}round.revealed.add(i);if(round.mines.has(i)){round.active=false;$("status").textContent="Mine found · Round lost";}else{$("status").textContent="Gem found · Keep going or cash out";}render();if(!round.active)revealAllMines()}
 function revealAllMines(){[...$("board").children].forEach((b,i)=>{if(round.mines.has(i)){b.textContent="✹";b.classList.add("mine");b.disabled=true}})}
-function start(){const amount=Number($("bet").value);if(round&&round.active)return;if(!Number.isFinite(amount)||amount<10||amount>balance){$("status").textContent="Minimum stake is 10 USD$. Enter a valid bet within your demo balance.";return}round=makeRound();balance-=amount;roundNumber++;$("round").textContent=String(roundNumber).padStart(3,"0");$("seed").textContent=round.seed.toFixed(8);$("growth").textContent=round.r.toFixed(8);$("status").textContent="Round started · Find the gems";render()}
-function cashout(){if(!round||!round.active||safeCount()===0)return;const payout=round.bet*multiplier();balance+=payout;round.active=false;$("status").textContent="Cash out successful · "+fmt(payout)+" USD$ returned";render()}
+async function start(){if(window.accountWalletSignedIn){await window.serverGame.start();return;}const amount=Number($("bet").value);if(round&&round.active)return;if(!Number.isFinite(amount)||amount<10||amount>balance){$("status").textContent="Minimum stake is 10 USD$. Enter a valid bet within your demo balance.";return}round=makeRound();balance-=amount;roundNumber++;$("round").textContent=String(roundNumber).padStart(3,"0");$("seed").textContent=round.seed.toFixed(8);$("growth").textContent=round.r.toFixed(8);$("status").textContent="Round started · Find the gems";render()}
+async function cashout(){if(!round||!round.active||safeCount()===0)return;if(round.server){await window.serverGame.cashout();return;}const payout=round.bet*multiplier();balance+=payout;round.active=false;$("status").textContent="Cash out successful · "+fmt(payout)+" USD$ returned";render()}
 $("openPromo").addEventListener("click",()=>{$("promoBackdrop").classList.add("show");$("promoInput").focus()});
 $("openWithdraw").addEventListener("click",()=>{$("withdrawBackdrop").classList.add("show");$("withdrawStatus").textContent="Available demo balance: "+fmt(balance)+" USD$";$("withdrawAmount").max=balance;$("withdrawAmount").focus()});
 function closeWithdraw(){$("withdrawBackdrop").classList.remove("show");$("withdrawStatus").textContent=""}
@@ -148,16 +148,41 @@ window.accountWalletBalance = 0;
 async function loadAccountWallet(user){
  if(!user){window.accountWalletSignedIn=false;window.accountWalletBalance=0;el("balance").textContent="0.00 USD$";el("status").textContent="Sign in to load your account wallet.";return;}
  window.accountWalletSignedIn=true;
+ const {data:{session:activeSession}}=await supabase.auth.getSession();
+ window.serverGame.token=activeSession?.access_token||null;
  el("balance").textContent="Loading wallet...";
  el("status").textContent="Loading your account wallet from Supabase...";
  const {data,error}=await supabase.from("wallets").select("balance,currency").eq("user_id",user.id).single();
  if(error){el("balance").textContent="Wallet unavailable";el("status").textContent="Could not load wallet: "+error.message;return;}
  window.accountWalletBalance=Number(data.balance)||0;
  el("balance").textContent=window.accountWalletBalance.toFixed(2)+" "+(data.currency||"USD");
- el("status").textContent="Account wallet loaded. Server-side game transactions are not enabled yet.";
+ el("status").textContent="Account wallet loaded. Server-authoritative demo game ready.";
  const bet=el("betButton");bet.disabled=true;bet.textContent="SERVER GAME SETUP PENDING";
 }
 function status(message){ el("authStatus").textContent = message; }
+
+window.serverGame={
+ token:null,roundId:null,busy:false,
+ async request(payload){
+  if(this.busy)throw new Error("Please wait for the current action.");
+  this.busy=true;update();
+  try{const response=await fetch("/api/mines",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+this.token},body:JSON.stringify(payload)});const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||"Game request failed");return result.data;}
+  finally{this.busy=false;update();}
+ },
+ async start(){
+  try{const d=await this.request({action:"start",bet:Number(el("bet").value),mines:Number(el("bombs").value)});this.roundId=d.roundId;round={server:true,active:true,bet:Number(el("bet").value),revealed:new Set(),safeCount:0,multiplier:1};roundNumber++;el("round").textContent=String(roundNumber).padStart(3,"0");el("seed").textContent=Number(d.seed).toFixed(8);el("growth").textContent=Number(d.growth).toFixed(8);window.accountWalletBalance=Number(d.balance);el("status").textContent="Server round started · Find the gems";render();}
+  catch(e){el("status").textContent=e.message;}
+ },
+ async reveal(i){
+  try{const d=await this.request({action:"reveal",roundId:this.roundId,position:i});round.revealed.add(i);round.safeCount=Number(d.safeCount)||round.safeCount;round.multiplier=Number(d.multiplier)||round.multiplier;if(d.mine){round.active=false;el("status").textContent="Mine found · Round lost";}else{el("status").textContent="Gem found · Keep going or cash out";}render();}
+  catch(e){el("status").textContent=e.message;}
+ },
+ async cashout(){
+  try{const d=await this.request({action:"cashout",roundId:this.roundId});window.accountWalletBalance=Number(d.balance);round.active=false;el("status").textContent="Cash out successful · "+fmt(Number(d.payout))+" USD$ returned";render();}
+  catch(e){el("status").textContent=e.message;}
+ }
+};
+
 function updateAccount(user){
  signedInUser=user||null;
  void loadAccountWallet(signedInUser);
