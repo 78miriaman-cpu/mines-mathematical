@@ -36,9 +36,7 @@
 <div class="field"><label for="bet">Amount Bet</label><div class="amount-row"><input id="bet" type="number" min="0.01" step="0.01" value="10" inputmode="decimal"><button class="mini" id="half" type="button">½</button><button class="mini" id="double" type="button">2×</button></div></div>
 <div class="statbox"><div><small>MULTIPLIER</small><strong id="mult">1.00x</strong></div><div><small>POTENTIAL PAYOUT</small><strong id="payout">10.00</strong></div></div>
 <button class="primary" id="betButton" type="button">BET</button>
-<div class="field"><label for="bombs">Bombs</label><select id="bombs"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="7">7</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="24">24</option></select></div>
-<div class="modebar"><button id="manualMode" class="active" type="button">Manual Mode</button><button id="autoMode" type="button">Auto Mode</button></div>
-<div class="auto-settings" id="autoSettings"><label for="autoPicks">Safe picks to attempt</label><input id="autoPicks" type="number" min="1" max="25" value="3"><p class="hint">Auto mode opens tiles one at a time and stops after a mine or the selected number of safe picks. Cash out is still manual.</p><button class="primary" id="runAuto" type="button" style="margin-top:9px">START AUTO</button></div>
+<div class="field"><label for="bombs">Bombs</label><select id="bombs"><option value="5" selected>5</option><option value="7">7</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="24">24</option></select></div>
 <div class="status" id="status" aria-live="polite">Add demo credits to start playing.</div>
 <button class="cash" id="cash" type="button" disabled>CASH OUT</button>
 </aside>
@@ -47,7 +45,7 @@
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let balance=0,round=null,roundNumber=0,mode="manual";
+let balance=0,round=null,roundNumber=0;
 const fmt=n=>Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 function secureUnit(){const a=new Uint32Array(1);crypto.getRandomValues(a);return (a[0]+1)/4294967297}
 function makeRound(){const seed=secureUnit(),r=3.57+secureUnit()*.43;let x=seed;const seq=[];for(let i=0;i<25;i++){x=r*x*(1-x);seq.push(x)}const count=Number($("bombs").value);const mines=new Set(seq.map((v,i)=>({v,i})).sort((a,b)=>a.v-b.v).slice(0,count).map(o=>o.i));return{seed,r,mines,revealed:new Set(),bet:Number($("bet").value),active:true}}
@@ -59,14 +57,11 @@ function reveal(i){if(!round||!round.active||round.revealed.has(i))return;round.
 function revealAllMines(){[...$("board").children].forEach((b,i)=>{if(round.mines.has(i)){b.textContent="✹";b.classList.add("mine");b.disabled=true}})}
 function start(){const amount=Number($("bet").value);if(round&&round.active)return;if(!Number.isFinite(amount)||amount<=0||amount>balance){$("status").textContent="Enter a valid bet within your demo balance.";return}round=makeRound();balance-=amount;roundNumber++;$("round").textContent=String(roundNumber).padStart(3,"0");$("seed").textContent=round.seed.toFixed(8);$("growth").textContent=round.r.toFixed(8);$("status").textContent="Round started · Find the gems";render()}
 function cashout(){if(!round||!round.active||safeCount()===0)return;const payout=round.bet*multiplier();balance+=payout;round.active=false;$("status").textContent="Cash out successful · "+fmt(payout)+" credits returned";render()}
-function setMode(next){mode=next;$("manualMode").classList.toggle("active",mode==="manual");$("autoMode").classList.toggle("active",mode==="auto");$("autoSettings").classList.toggle("show",mode==="auto")}
-function autoPlay(){if(!round||!round.active){start();if(!round||!round.active)return}const target=Math.max(1,Math.min(25,Number($("autoPicks").value)||1));const remaining=Array.from({length:25},(_,i)=>i).filter(i=>!round.revealed.has(i));for(const i of remaining){reveal(i);if(!round.active||safeCount()>=target)break}if(round.active&&safeCount()>=target)$("status").textContent="Auto picks complete · Cash out or continue"}
 $("addCredits").addEventListener("click",()=>{balance+=1000;update();$("status").textContent="1,000 demo credits added."});
 $("betButton").addEventListener("click",start);$("cash").addEventListener("click",cashout);
 $("half").addEventListener("click",()=>{$("bet").value=(Math.max(0,Number($("bet").value)||0)/2).toFixed(2);update()});
 $("double").addEventListener("click",()=>{$("bet").value=((Number($("bet").value)||0)*2).toFixed(2);update()});
 $("bet").addEventListener("input",update);$("bombs").addEventListener("change",update);
-$("manualMode").addEventListener("click",()=>setMode("manual"));$("autoMode").addEventListener("click",()=>setMode("auto"));$("runAuto").addEventListener("click",autoPlay);
 for(let i=0;i<25;i++){const b=document.createElement("button");b.type="button";b.className="tile";b.disabled=true;$("board").append(b)}update();
 </script>
 </body></html>
