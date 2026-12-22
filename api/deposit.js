@@ -7,7 +7,13 @@ export default async function handler(req, res) {
     const chatId = process.env.TELEGRAM_CHAT_ID;
     const auth = req.headers.authorization || "";
     const accessToken = auth.startsWith("Bearer ") ? auth.slice(7) : "";
-    if (!base || !key || !bot || !chatId) return res.status(500).json({ error: "Server configuration is incomplete" });
+    const missing = [
+      !base && "SUPABASE_URL",
+      !key && "SUPABASE_SERVICE_ROLE_KEY",
+      !bot && "TELEGRAM_BOT_TOKEN",
+      !chatId && "TELEGRAM_CHAT_ID"
+    ].filter(Boolean);
+    if (missing.length) return res.status(500).json({ error: "Server configuration is incomplete", missing });
     if (!accessToken) return res.status(401).json({ error: "Please sign in before submitting a deposit request." });
     const userResponse = await fetch(base + "/auth/v1/user", { headers: { apikey: key, Authorization: "Bearer " + accessToken } });
     const user = await userResponse.json();
