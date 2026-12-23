@@ -68,8 +68,8 @@ function secureUnit(){const a=new Uint32Array(1);crypto.getRandomValues(a);retur
 function makeRound(){const seed=secureUnit(),r=3.57+secureUnit()*.43;let x=seed;const seq=[];for(let i=0;i<25;i++){x=r*x*(1-x);seq.push(x)}const count=Number($("bombs").value);const mines=new Set(seq.map((v,i)=>({v,i})).sort((a,b)=>a.v-b.v).slice(0,count).map(o=>o.i));return{seed,r,mines,revealed:new Set(),bet:Number($("bet").value),active:true}}
 function safeCount(){return round?(round.server?round.safeCount:[...round.revealed].filter(i=>!round.mines.has(i)).length):0}
 function multiplier(){if(!round)return 1;if(round.server)return round.multiplier||1;let m=1;const n=Number($("bombs").value),s=safeCount();for(let i=0;i<s;i++)m*=(25-i)/(25-n-i);return m*.97}
-function saveState(){if(round&&round.server)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify({balance,roundNumber,round:round?{seed:round.seed,r:round.r,mines:[...round.mines],revealed:[...round.revealed],bet:round.bet,active:round.active}:null}))}catch(e){}}
-function update(){saveState();const active=!!round&&round.active,s=safeCount(),m=multiplier(),stake=round?round.bet:Number($("bet").value)||0;const accountMode=window.accountWalletSignedIn===true;$("balance").textContent=accountMode?fmt(Number(window.accountWalletBalance)||0)+" USD$":fmt(balance)+" USD$";$("mult").textContent=m.toFixed(2)+"x";$("payout").textContent=fmt(active?stake*m:stake);$("cash").textContent="CASH OUT · "+fmt(stake*m);$("cash").disabled=!active||s===0||(accountMode&&window.serverGame?.busy);$("betButton").disabled=active||!(stake>0)||(accountMode?stake>(Number(window.accountWalletBalance)||0):stake>balance)||(accountMode&&!window.serverGame?.token)||!!window.serverGame?.busy;$("betButton").textContent=active?"ROUND IN PROGRESS":accountMode?"START SERVER ROUND":"BET";$("bet").disabled=active||!!window.serverGame?.busy;$("bombs").disabled=active||!!window.serverGame?.busy;$("half").disabled=active||accountMode||!!window.serverGame?.busy;$("double").disabled=active||accountMode||!!window.serverGame?.busy}
+function saveState(){if(window.accountWalletSignedIn||round&&round.server)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify({balance,roundNumber,round:round?{seed:round.seed,r:round.r,mines:[...round.mines],revealed:[...round.revealed],bet:round.bet,active:round.active}:null}))}catch(e){}}
+function update(){saveState();const active=!!round&&round.active,s=safeCount(),m=multiplier(),stake=round?round.bet:Number($("bet").value)||0;const accountMode=window.accountWalletSignedIn===true;$("balance").textContent=accountMode?fmt(Number(window.accountWalletBalance)||0)+" USD$":fmt(balance)+" USD$";$("mult").textContent=m.toFixed(2)+"x";$("payout").textContent=fmt(active?stake*m:stake);$("cash").textContent="CASH OUT · "+fmt(stake*m);$("cash").disabled=!active||s===0||(accountMode&&window.serverGame?.busy);$("betButton").disabled=active||!(stake>0)||(accountMode?stake>(Number(window.accountWalletBalance)||0):stake>balance)||(accountMode&&!window.serverGame?.ready)||!!window.serverGame?.busy;$("betButton").textContent=active?"ROUND IN PROGRESS":accountMode?"START SERVER ROUND":"BET";$("bet").disabled=active||!!window.serverGame?.busy;$("bombs").disabled=active||!!window.serverGame?.busy;$("half").disabled=active||!!window.serverGame?.busy;$("double").disabled=active||!!window.serverGame?.busy}
 function render(){const board=$("board");board.innerHTML="";for(let i=0;i<25;i++){const b=document.createElement("button");b.type="button";b.className="tile";const shown=round&&round.revealed.has(i);if(shown){const mine=round.mines.has(i);b.classList.add(mine?"mine":"safe");b.textContent=mine?"✹":"💎"}else b.textContent="";b.disabled=!round||!round.active||shown;b.setAttribute("aria-label","Tile "+(i+1)+(shown?(round.mines.has(i)?" mine":" safe"):" covered"));b.addEventListener("click",()=>reveal(i));board.append(b)}update()}
 async function reveal(i){if(!round||!round.active||round.revealed.has(i))return;if(round.server){await window.serverGame.reveal(i);return;}round.revealed.add(i);if(round.mines.has(i)){round.active=false;$("status").textContent="Mine found · Round lost";}else{$("status").textContent="Gem found · Keep going or cash out";}render();if(!round.active)revealAllMines()}
 function revealAllMines(){[...$("board").children].forEach((b,i)=>{if(round.mines.has(i)){b.textContent="✹";b.classList.add("mine");b.disabled=true}})}
@@ -173,10 +173,13 @@ let signedInUser = null;
 window.accountWalletSignedIn = false;
 window.accountWalletBalance = 0;
 async function loadAccountWallet(user){
- if(!user){window.accountWalletSignedIn=false;window.accountWalletBalance=0;el("balance").textContent="0.00 USD$";el("status").textContent="Sign in to load your account wallet.";return;}
+ if(!user){window.serverGame.token=null;window.serverGame.ready=false;window.serverGame.roundId=null;if(round?.server)round=null;window.accountWalletSignedIn=false;render();window.accountWalletBalance=0;el("balance").textContent="0.00 USD$";el("status").textContent="Sign in to load your account wallet.";return;}
  window.accountWalletSignedIn=true;
  const {data:{session:activeSession}}=await supabase.auth.getSession();
  window.serverGame.token=activeSession?.access_token||null;
+ const token=window.serverGame.token;
+ window.serverGame.ready=false;
+ round=null;
  el("balance").textContent="Loading wallet...";
  el("status").textContent="Loading your account wallet from Supabase...";
  const {data,error}=await supabase.from("wallets").select("balance,currency").eq("user_id",user.id).single();
@@ -184,12 +187,31 @@ async function loadAccountWallet(user){
  window.accountWalletBalance=Number(data.balance)||0;
  el("balance").textContent=window.accountWalletBalance.toFixed(2)+" "+(data.currency||"USD");
  el("status").textContent="Account wallet loaded. Server-authoritative demo game ready.";
- const bet=el("betButton");bet.disabled=true;bet.textContent="SERVER GAME SETUP PENDING";
+ try {
+  const d=await window.serverGame.request({action:"resume"});
+  if(window.serverGame.token!==token || !window.accountWalletSignedIn)return;
+  if(d.round){
+   const a=d.round;
+   window.serverGame.roundId=a.roundId;
+   round={server:true,active:true,bet:Number(a.bet),mines:new Set(),revealed:new Set(a.revealed||[]),safeCount:Number(a.safeCount)||0,multiplier:Number(a.multiplier)||1};
+   el("bet").value=Number(a.bet).toFixed(2);
+   el("bombs").value=String(a.mines);
+   el("seed").textContent=Number(a.seed).toFixed(8);
+   el("growth").textContent=Number(a.growth).toFixed(8);
+   window.accountWalletBalance=Number(d.balance);
+   el("status").textContent="Round restored · Continue playing";
+  }else{
+   window.serverGame.roundId=null;
+   el("status").textContent="Account wallet loaded. Ready to play.";
+  }
+  window.serverGame.ready=true;
+  render();
+ }catch(e){el("status").textContent="Could not restore game: "+e.message;update();}
 }
 function status(message){ el("authStatus").textContent = message; }
 
 window.serverGame={
- token:null,roundId:null,busy:false,
+ token:null,roundId:null,busy:false,ready:false,
  async request(payload){
   if(this.busy)throw new Error("Please wait for the current action.");
   this.busy=true;update();
