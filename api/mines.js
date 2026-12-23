@@ -20,6 +20,7 @@ export default async function handler(req, res) {
     if (!verify.ok) return res.status(401).json({ error: "Your session is invalid. Sign in again." });
     const { action, bet, mines, roundId, position } = req.body || {};
     const calls = {
+      resume: ["mines_resume_round", {}],
       start: ["mines_start_round", { p_bet: Number(bet), p_mine_count: Number(mines) }],
       reveal: ["mines_reveal_tile", { p_round_id: roundId, p_position: Number(position) }],
       cashout: ["mines_cashout", { p_round_id: roundId }]
