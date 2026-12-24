@@ -44,10 +44,10 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
     const status = approve ? "APPROVED" : "DECLINED";
-    const responseText = "DEMO DEPOSIT " + status + "\nRequest: " + requestId +
+    const responseText = "DEPOSIT " + status + "\nRequest: " + requestId +
       "\nAmount: " + Number(result.amount || 0).toFixed(2) + " USD$" +
       (approve ? "\nWallet balance: " + Number(result.balance || 0).toFixed(2) + " USD$" : "\nWallet unchanged. No credit was added.") +
-      "\nDemo credits only; no real payment was verified.";
+      "\nSimulated funds only; no real payment was verified.";
     await fetch("https://api.telegram.org/bot" + bot + "/editMessageText", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ chat_id: query.message.chat.id, message_id: query.message.message_id, text: responseText })
