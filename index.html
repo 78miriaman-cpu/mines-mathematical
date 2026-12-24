@@ -17,7 +17,7 @@
 <main class="app">
 <header class="top">
 <div class="brand"><div class="mark">💎🎰</div><div><h1>MINES game</h1><small> CASINO 🎰 MINES EDITION</small></div></div>
-<div class="wallet"><small id="accountLabel">ACCOUNT · NOT SIGNED IN</small><button class="wallet-trigger" id="openAuth" type="button">LOGIN / SIGN UP</button><br><small>BALANCE</small><strong id="balance">0.00 USD$</strong><br><button class="wallet-trigger" id="openDeposit" type="button">＋ DEPOSIT</button><br><button class="wallet-trigger" id="openPromo" type="button" aria-label="Open promo code"><span aria-hidden="true">🧿</span> ADD PROMO</button><br><button class="wallet-trigger" id="openWithdraw" type="button" aria-label="Open demo withdrawal">↗ WITHDRAW</button></div>
+<div class="wallet"><small id="accountLabel">ACCOUNT · NOT SIGNED IN</small><button class="wallet-trigger" id="openAuth" type="button">LOGIN / SIGN UP</button><br><small>BALANCE</small><strong id="balance">0.00 USD$</strong><br><button class="wallet-trigger" id="openDeposit" type="button">＋ DEPOSIT</button><br><button class="wallet-trigger" id="openPromo" type="button" aria-label="Open promo code"><span aria-hidden="true">🧿</span> ADD PROMO</button><br><button class="wallet-trigger" id="openWithdraw" type="button" aria-label="Open withdrawal">↗ WITHDRAW</button></div>
 </header>
 <div class="layout">
 <section class="panel">
@@ -43,11 +43,11 @@
 </div>
 <div class="foot">Real casino 🎰 mine · Logistic-map outcomes are cryptographically secure.</div>
 </main>
-<div class="modal-backdrop" id="depositBackdrop" role="dialog" aria-modal="true" aria-labelledby="depositTitle"><section class="promo-modal"><div class="promo-head"><h2 id="depositTitle">＋ Demo deposit</h2><button class="close-modal" id="closeDeposit" type="button" aria-label="Close">×</button></div><p><strong>DEMO MODE:</strong> No cryptocurrency is requested or transferred. Submit a sample request to preview the deposit workflow.</p><div class="field"><label for="depositNetwork">Network / crypto</label><select id="depositNetwork"><option>USDT (BEP20)</option><option>USDT (TRC20)</option><option>USDT (ERC20)</option><option>Bitcoin (BTC)</option><option>Ethereum (ETH)</option></select></div><div class="field" style="margin-top:12px"><label for="depositAmount">Amount (USD$)</label><input id="depositAmount" type="number" min="1" step="0.01" placeholder="20.00" inputmode="decimal" style="width:100%;background:#142130;border:1px solid #405a75;border-radius:10px;color:white;padding:13px;font:inherit"></div><div class="field" style="margin-top:12px"><label for="depositTxid">Sample transaction ID (optional)</label><input id="depositTxid" type="text" placeholder="DEMO-TX-12345" autocomplete="off" style="width:100%;text-transform:none;background:#142130;border:1px solid #405a75;border-radius:10px;color:white;padding:13px;font:inherit"></div><button class="promo-redeem" id="submitDeposit" type="button">SUBMIT DEMO DEPOSIT</button><p class="promo-message" id="depositStatus" aria-live="polite"></p><button class="promo-redeem" id="approveDemoDeposit" type="button" style="display:none;background:linear-gradient(100deg,#25d7a4,#10b88c)">SIMULATE ADMIN APPROVAL</button></section></div>
+<div class="modal-backdrop" id="depositBackdrop" role="dialog" aria-modal="true" aria-labelledby="depositTitle"><section class="promo-modal"><div class="promo-head"><h2 id="depositTitle">＋ Deposit</h2><button class="close-modal" id="closeDeposit" type="button" aria-label="Close">×</button></div><p><strong>SIMULATION:</strong> No cryptocurrency is requested or transferred. Submit a sample request to preview the deposit workflow.</p><div class="field"><label for="depositNetwork">Network / crypto</label><select id="depositNetwork"><option>USDT (BEP20)</option><option>USDT (TRC20)</option><option>USDT (ERC20)</option><option>Bitcoin (BTC)</option><option>Ethereum (ETH)</option></select></div><div class="field" style="margin-top:12px"><label for="depositAmount">Amount (USD$)</label><input id="depositAmount" type="number" min="1" step="0.01" placeholder="20.00" inputmode="decimal" style="width:100%;background:#142130;border:1px solid #405a75;border-radius:10px;color:white;padding:13px;font:inherit"></div><div class="field" style="margin-top:12px"><label for="depositTxid">Sample transaction ID (optional)</label><input id="depositTxid" type="text" placeholder="SAMPLE-TX-12345" autocomplete="off" style="width:100%;text-transform:none;background:#142130;border:1px solid #405a75;border-radius:10px;color:white;padding:13px;font:inherit"></div><button class="promo-redeem" id="submitDeposit" type="button">SUBMIT DEPOSIT</button><p class="promo-message" id="depositStatus" aria-live="polite"></p><button class="promo-redeem" id="approveDemoDeposit" type="button" style="display:none;background:linear-gradient(100deg,#25d7a4,#10b88c)">SIMULATE ADMIN APPROVAL</button></section></div>
 <div class="modal-backdrop" id="promoBackdrop" role="dialog" aria-modal="true" aria-labelledby="promoTitle"><section class="promo-modal"><div class="promo-head"><h2 id="promoTitle">🎁 Add promo</h2><button class="close-modal" id="closePromo" type="button" aria-label="Close">×</button></div><p>Enter a promo code to receive 50 USD$ to start playing .</p><input id="promoInput" type="text" maxlength="20" placeholder="ENTER PROMO CODE" autocomplete="off" autocapitalize="characters"><button class="promo-redeem" id="redeemPromo" type="button">REDEEM 50 USD$</button><p class="promo-message" id="promoMessage" aria-live="polite"></p></section></div>
-<div class="modal-backdrop" id="withdrawBackdrop" role="dialog" aria-modal="true" aria-labelledby="withdrawTitle"><section class="promo-modal"><div class="promo-head"><h2 id="withdrawTitle">↗ Demo withdrawal</h2><button class="close-modal" id="closeWithdraw" type="button" aria-label="Close">×</button></div><p>Submit a demo withdrawal request. No cryptocurrency will be sent.</p><div class="field"><label for="withdrawCrypto">Network / crypto</label><select id="withdrawCrypto"><option value="USDT (TRC20)">USDT (TRC20)</option><option value="USDT (BEP20)">USDT (BEP20)</option><option value="USDT (ERC20)">USDT (ERC20)</option><option value="BTC">Bitcoin (BTC)</option><option value="ETH">Ethereum (ETH)</option></select></div><div class="field" style="margin-top:12px"><label for="withdrawAddress">Wallet address</label><input id="withdrawAddress" type="text" placeholder="Enter receiving wallet address" autocomplete="off" style="text-transform:none"></div><div class="field" style="margin-top:12px"><label for="withdrawAmount">Amount (USD$)</label><input id="withdrawAmount" type="number" min="0.01" step="0.01" placeholder="0.00" inputmode="decimal" style="width:100%;background:#142130;border:1px solid #405a75;border-radius:10px;color:white;padding:13px;font:inherit"></div><button class="promo-redeem" id="submitWithdraw" type="button">SUBMIT DEMO WITHDRAWAL</button><p class="promo-message" id="withdrawStatus" aria-live="polite"></p></section></div>
+<div class="modal-backdrop" id="withdrawBackdrop" role="dialog" aria-modal="true" aria-labelledby="withdrawTitle"><section class="promo-modal"><div class="promo-head"><h2 id="withdrawTitle">↗ Withdrawal</h2><button class="close-modal" id="closeWithdraw" type="button" aria-label="Close">×</button></div><p>Submit a simulated withdrawal request. No cryptocurrency will be sent.</p><div class="field"><label for="withdrawCrypto">Network / crypto</label><select id="withdrawCrypto"><option value="USDT (TRC20)">USDT (TRC20)</option><option value="USDT (BEP20)">USDT (BEP20)</option><option value="USDT (ERC20)">USDT (ERC20)</option><option value="BTC">Bitcoin (BTC)</option><option value="ETH">Ethereum (ETH)</option></select></div><div class="field" style="margin-top:12px"><label for="withdrawAddress">Wallet address</label><input id="withdrawAddress" type="text" placeholder="Enter receiving wallet address" autocomplete="off" style="text-transform:none"></div><div class="field" style="margin-top:12px"><label for="withdrawAmount">Amount (USD$)</label><input id="withdrawAmount" type="number" min="0.01" step="0.01" placeholder="0.00" inputmode="decimal" style="width:100%;background:#142130;border:1px solid #405a75;border-radius:10px;color:white;padding:13px;font:inherit"></div><button class="promo-redeem" id="submitWithdraw" type="button">SUBMIT WITHDRAWAL</button><p class="promo-message" id="withdrawStatus" aria-live="polite"></p></section></div>
 
-<div class="modal-backdrop" id="authBackdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle"><section class="promo-modal"><div class="promo-head"><h2 id="authTitle">👤 Your account</h2><button class="close-modal" id="closeAuth" type="button" aria-label="Close">×</button></div><p>Create an account or sign in. Your game balance remains demo-only at this stage.</p><div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email" style="width:100%;text-transform:none;background:#142130;border:1px solid #405a75;border-radius:10px;color:white;padding:13px;font:inherit"></div><div class="field" style="margin-top:12px"><label for="authPassword">Password</label><input id="authPassword" type="password" placeholder="At least 6 characters" autocomplete="current-password" style="width:100%;text-transform:none;background:#142130;border:1px solid #405a75;border-radius:10px;color:white;padding:13px;font:inherit"></div><button class="promo-redeem" id="signInButton" type="button">SIGN IN</button><button class="promo-redeem" id="signUpButton" type="button" style="background:#26394e;color:#eaf4ff">CREATE ACCOUNT</button><button class="wallet-trigger" id="signOutButton" type="button" style="display:none">SIGN OUT</button><p class="promo-message" id="authStatus" aria-live="polite"></p></section></div>
+<div class="modal-backdrop" id="authBackdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle"><section class="promo-modal"><div class="promo-head"><h2 id="authTitle">👤 Your account</h2><button class="close-modal" id="closeAuth" type="button" aria-label="Close">×</button></div><p>Create an account or sign in. Your game balance is simulated.</p><div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email" style="width:100%;text-transform:none;background:#142130;border:1px solid #405a75;border-radius:10px;color:white;padding:13px;font:inherit"></div><div class="field" style="margin-top:12px"><label for="authPassword">Password</label><input id="authPassword" type="password" placeholder="At least 6 characters" autocomplete="current-password" style="width:100%;text-transform:none;background:#142130;border:1px solid #405a75;border-radius:10px;color:white;padding:13px;font:inherit"></div><button class="promo-redeem" id="signInButton" type="button">SIGN IN</button><button class="promo-redeem" id="signUpButton" type="button" style="background:#26394e;color:#eaf4ff">CREATE ACCOUNT</button><button class="wallet-trigger" id="signOutButton" type="button" style="display:none">SIGN OUT</button><p class="promo-message" id="authStatus" aria-live="polite"></p></section></div>
 <script>
 const $=id=>document.getElementById(id);
 const SAVE_KEY="mines_math_game_state_v1";
@@ -73,37 +73,37 @@ function update(){saveState();const active=!!round&&round.active,s=safeCount(),m
 function render(){const board=$("board");board.innerHTML="";for(let i=0;i<25;i++){const b=document.createElement("button");b.type="button";b.className="tile";const shown=round&&round.revealed.has(i);if(shown){const mine=round.mines.has(i);b.classList.add(mine?"mine":"safe");b.textContent=mine?"✹":"💎"}else b.textContent="";b.disabled=!round||!round.active||shown;b.setAttribute("aria-label","Tile "+(i+1)+(shown?(round.mines.has(i)?" mine":" safe"):" covered"));b.addEventListener("click",()=>reveal(i));board.append(b)}update()}
 async function reveal(i){if(!round||!round.active||round.revealed.has(i))return;if(round.server){await window.serverGame.reveal(i);return;}round.revealed.add(i);if(round.mines.has(i)){round.active=false;$("status").textContent="Mine found · Round lost";}else{$("status").textContent="Gem found · Keep going or cash out";}render();if(!round.active)revealAllMines()}
 function revealAllMines(){[...$("board").children].forEach((b,i)=>{if(round.mines.has(i)){b.textContent="✹";b.classList.add("mine");b.disabled=true}})}
-async function start(){if(window.accountWalletSignedIn){await window.serverGame.start();return;}const amount=Number($("bet").value);if(round&&round.active)return;if(!Number.isFinite(amount)||amount<10||amount>balance){$("status").textContent="Minimum stake is 10 USD$. Enter a valid bet within your demo balance.";return}round=makeRound();balance-=amount;roundNumber++;$("round").textContent=String(roundNumber).padStart(3,"0");$("seed").textContent=round.seed.toFixed(8);$("growth").textContent=round.r.toFixed(8);$("status").textContent="Round started · Find the gems";render()}
+async function start(){if(window.accountWalletSignedIn){await window.serverGame.start();return;}const amount=Number($("bet").value);if(round&&round.active)return;if(!Number.isFinite(amount)||amount<10||amount>balance){$("status").textContent="Minimum stake is 10 USD$. Enter a valid bet within your simulated balance.";return}round=makeRound();balance-=amount;roundNumber++;$("round").textContent=String(roundNumber).padStart(3,"0");$("seed").textContent=round.seed.toFixed(8);$("growth").textContent=round.r.toFixed(8);$("status").textContent="Round started · Find the gems";render()}
 async function cashout(){if(!round||!round.active||safeCount()===0)return;if(round.server){await window.serverGame.cashout();return;}const payout=round.bet*multiplier();balance+=payout;round.active=false;$("status").textContent="Cash out successful · "+fmt(payout)+" USD$ returned";render()}
 $("openPromo").addEventListener("click",()=>{$("promoBackdrop").classList.add("show");$("promoInput").focus()});
-$("openWithdraw").addEventListener("click",()=>{$("withdrawBackdrop").classList.add("show");$("withdrawStatus").textContent="Available demo balance: "+fmt(balance)+" USD$";$("withdrawAmount").max=balance;$("withdrawAmount").focus()});
+$("openWithdraw").addEventListener("click",()=>{
+ $("withdrawBackdrop").classList.add("show");
+ const available=window.accountWalletSignedIn ? Number(window.accountWalletBalance)||0 : 0;
+ $("withdrawStatus").textContent=window.accountWalletSignedIn ? "Available balance: "+fmt(available)+" USD$" : "Sign in to withdraw from your account wallet.";
+ $("withdrawAmount").max=available;$("withdrawAmount").focus();
+});
 function closeWithdraw(){$("withdrawBackdrop").classList.remove("show");$("withdrawStatus").textContent=""}
 $("closeWithdraw").addEventListener("click",closeWithdraw);
 $("withdrawBackdrop").addEventListener("click",e=>{if(e.target===$("withdrawBackdrop"))closeWithdraw()});
 $("submitWithdraw").addEventListener("click",async()=>{
- const cryptoName=$("withdrawCrypto").value;
- const address=$("withdrawAddress").value.trim();
- const amount=Number($("withdrawAmount").value);
+ const cryptoName=$("withdrawCrypto").value,address=$("withdrawAddress").value.trim(),amount=Number($("withdrawAmount").value);
+ if(!window.accountWalletSignedIn){$("withdrawStatus").textContent="Sign in first.";return}
  if(!address){$("withdrawStatus").textContent="Enter your receiving wallet address.";return}
- if(!Number.isFinite(amount)||amount<=0){$("withdrawStatus").textContent="Enter a valid amount.";return}
- if(amount>balance){$("withdrawStatus").textContent="Amount exceeds your available demo balance.";return}
- const button=$("submitWithdraw");
- button.disabled=true;button.textContent="SUBMITTING...";
- $("withdrawStatus").textContent="Sending demo request...";
+ if(!Number.isFinite(amount)||amount<=0||amount>Number(window.accountWalletBalance)){$("withdrawStatus").textContent="Enter an amount within your available balance.";return}
+ const button=$("submitWithdraw");button.disabled=true;button.textContent="SUBMITTING...";
+ $("withdrawStatus").textContent="Submitting request...";
  try{
-  const response=await fetch("/api/withdraw",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({crypto:cryptoName,address,amount})});
+  const token=await window.getDepositSessionToken();
+  if(!token)throw new Error("Sign in again.");
+  const response=await fetch("/api/withdraw",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({crypto:cryptoName,address,amount})});
   const result=await response.json();
   if(!response.ok||!result.success)throw new Error(result.error||"Withdrawal request failed.");
-  balance=Math.max(0,balance-amount);
-  update();
-  $("withdrawStatus").textContent="Demo request sent to Telegram. "+fmt(amount)+" USD$ deducted from this device's demo balance. No funds were transferred.";
-  $("status").textContent="Demo withdrawal request submitted.";
+  window.accountWalletBalance=Number(result.balance);update();
+  $("withdrawStatus").textContent="Request pending. "+fmt(amount)+" USD$ reserved. Simulated funds only."+(result.notified?"":" Telegram notification failed; do not resubmit.");
+  $("status").textContent="Withdrawal request submitted.";
   $("withdrawAmount").value="";
- }catch(error){
-  $("withdrawStatus").textContent=error.message||"Could not submit the demo request.";
- }finally{
-  button.disabled=false;button.textContent="SUBMIT DEMO WITHDRAWAL";
- }
+ }catch(error){$("withdrawStatus").textContent=error.message||"Could not submit request. Check your balance before retrying."}
+ finally{button.disabled=false;button.textContent="SUBMIT WITHDRAWAL"}
 });
 const pendingDemoDeposit={value:0,network:"",txid:"",requestId:""};
 $("openDeposit").addEventListener("click",()=>{$("depositBackdrop").classList.add("show");$("depositStatus").textContent="";$("approveDemoDeposit").style.display="none"});
@@ -111,9 +111,9 @@ function closeDeposit(){$("depositBackdrop").classList.remove("show");$("deposit
 $("closeDeposit").addEventListener("click",closeDeposit);
 $("depositBackdrop").addEventListener("click",e=>{if(e.target===$("depositBackdrop"))closeDeposit()});
 $("submitDeposit").addEventListener("click",async()=>{
- const amount=Number($("depositAmount").value),network=$("depositNetwork").value,txid=$("depositTxid").value.trim()||"DEMO-NO-TXID";
- if(!Number.isFinite(amount)||amount<=0){$("depositStatus").textContent="Enter a valid demo amount.";return}
- const button=$("submitDeposit");button.disabled=true;button.textContent="SUBMITTING...";$("depositStatus").textContent="Creating demo deposit request...";
+ const amount=Number($("depositAmount").value),network=$("depositNetwork").value,txid=$("depositTxid").value.trim()||"SAMPLE-NO-TXID";
+ if(!Number.isFinite(amount)||amount<=0){$("depositStatus").textContent="Enter a valid amount.";return}
+ const button=$("submitDeposit");button.disabled=true;button.textContent="SUBMITTING...";$("depositStatus").textContent="Creating deposit request...";
  try{
   const accessToken=await window.getDepositSessionToken();
   if(!accessToken)throw new Error("Please sign in before submitting a deposit request.");
@@ -122,7 +122,7 @@ $("submitDeposit").addEventListener("click",async()=>{
   pendingDemoDeposit.value=0;
   $("depositStatus").textContent="Your request "+result.requestId+" is pending admin review in Telegram. Your wallet will only be credited if it is approved.";
   button.textContent="REQUEST SENT";
- }catch(error){$("depositStatus").textContent=error.message||"Could not submit demo request.";button.disabled=false;button.textContent="SUBMIT DEMO DEPOSIT"}
+ }catch(error){$("depositStatus").textContent=error.message||"Could not submit request.";button.disabled=false;button.textContent="SUBMIT DEPOSIT"}
 });
 $("approveDemoDeposit").style.display="none";
 function closePromo(){$("promoBackdrop").classList.remove("show");$("promoMessage").textContent=""}
@@ -140,15 +140,15 @@ $("redeemPromo").addEventListener("click",async()=>{
    if(!response.ok||!result.success)throw new Error(result.error||"Promo redemption failed.");
    window.accountWalletBalance=Number(result.data.balance)||0;
    update();
-   $("promoMessage").textContent="Success! 50 demo USD$ added to your account wallet.";
-   $("status").textContent="Promo redeemed · account wallet credited with 50 demo USD$.";
+   $("promoMessage").textContent="Success! 50 simulated USD$ added to your account wallet.";
+   $("status").textContent="Promo redeemed · account wallet credited with 50 simulated USD$.";
   }else{
    const key="mines_math_redeemed_promos_v1";let used=[];
    try{used=JSON.parse(localStorage.getItem(key)||"[]")}catch(e){used=[]}
    if(used.includes(code))throw new Error("This promo code has already been redeemed on this device.");
    used.push(code);localStorage.setItem(key,JSON.stringify(used));balance+=50;update();
-   $("promoMessage").textContent="Success! 50 demo USD$ added to your local demo balance.";
-   $("status").textContent="Promo redeemed · 50 demo USD$ added.";
+   $("promoMessage").textContent="Success! 50 simulated USD$ added to your local simulated balance.";
+   $("status").textContent="Promo redeemed · 50 simulated USD$ added.";
   }
   $("promoInput").value="";
  }catch(error){$("promoMessage").textContent=error.message||"Could not redeem promo code.";}
@@ -186,7 +186,7 @@ async function loadAccountWallet(user){
  if(error){el("balance").textContent="Wallet unavailable";el("status").textContent="Could not load wallet: "+error.message;return;}
  window.accountWalletBalance=Number(data.balance)||0;
  el("balance").textContent=window.accountWalletBalance.toFixed(2)+" "+(data.currency||"USD");
- el("status").textContent="Account wallet loaded. Server-authoritative demo game ready.";
+ el("status").textContent="Account wallet loaded. Server-authoritative simulated game ready.";
  try {
   const d=await window.serverGame.request({action:"resume"});
   if(window.serverGame.token!==token || !window.accountWalletSignedIn)return;
