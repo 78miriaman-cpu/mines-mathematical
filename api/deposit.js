@@ -20,20 +20,20 @@ export default async function handler(req, res) {
     if (!userResponse.ok || !user.id) return res.status(401).json({ error: "Your session expired. Please sign in again." });
     const { amount, network, txid } = req.body || {};
     const value = Number(amount);
-    if (!Number.isFinite(value) || value <= 0 || value > 1000000 || typeof network !== "string" || !network.trim()) return res.status(400).json({ error: "Enter a valid demo deposit amount and network." });
+    if (!Number.isFinite(value) || value <= 0 || value > 1000000 || typeof network !== "string" || !network.trim()) return res.status(400).json({ error: "Enter a valid deposit amount and network." });
     const requestId = crypto.randomUUID();
-    const method = network.trim() + " | SAMPLE TXID: " + String(txid || "NOT PROVIDED").slice(0, 180);
+    const method = network.trim() + " | TXID: " + String(txid || "NOT PROVIDED").slice(0, 180);
     const insertResponse = await fetch(base + "/rest/v1/deposit_requests", {
       method: "POST",
       headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json", Prefer: "return=representation" },
-      body: JSON.stringify({ id: requestId, user_id: user.id, amount: value, reference: "DEMO-" + requestId, method, status: "pending" })
+      body: JSON.stringify({ id: requestId, user_id: user.id, amount: value, reference: "SAMPLE-" + requestId, method, status: "pending" })
     });
     const inserted = await insertResponse.json();
     if (!insertResponse.ok) throw new Error(inserted.message || inserted.error || "Could not save deposit request.");
-    const message = "🧾 DEMO DEPOSIT REQUEST\n\nRequest: DEMO-" + requestId +
+    const message = "🧾 DEPOSIT REQUEST\n\nRequest: SAMPLE-" + requestId +
       "\nUser: " + (user.email || user.id) + "\nAmount: " + value.toFixed(2) + " USD$" +
       "\nNetwork: " + network.trim() + "\nSample TXID: " + String(txid || "NOT PROVIDED").slice(0, 180) +
-      "\n\nDEMO ONLY — NO PAYMENT RECEIVED OR VERIFIED. Approving adds demo credits only.";
+      "\n\nSimulated funds only — no payment received or verified.";
     const telegramResponse = await fetch("https://api.telegram.org/bot" + bot + "/sendMessage", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ chat_id: chatId, text: message, reply_markup: { inline_keyboard: [[
